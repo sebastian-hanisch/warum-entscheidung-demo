@@ -2,7 +2,9 @@
 
 import wde_constants as C
 import wde_evaluation as ev
+import wde_knapsack as K
 import wde_presets as P
+import wde_rules as RU
 
 
 def test_every_preset_has_help_and_all_keys():
@@ -27,6 +29,18 @@ def test_default_preset_equals_the_default_settings():
     erster = C.PRESETS[next(iter(C.PRESETS))]
     for key, state_key in P.PRESET_KEYS.items():
         assert erster[key] == P.SETTING_SPECS[state_key].default
+
+
+def test_das_regel_preset_verfehlt_das_optimum_wirklich():
+    """Name und Hilfe behaupten eine Verfehlung: die gewählte Regel muss auf der Instanz des Presets unter dem Optimalwert liegen."""
+    name = next(n for n in C.PRESETS if "verfehlt" in n)
+    p = C.PRESETS[name]
+    v, w, cap = K.instanz(p["seed"], p["n"], p["familie"], p["skala"], p["kap"])
+    opt, status, _, _ = K.enum_status(v, w, cap)
+    x = RU.regel(p["regel"], v, w, cap)
+    assert int(v @ x) < opt
+    richtig = int(((x == 1) == (status == 1))[status != 0].sum())
+    assert f"Wert {int(v @ x)} statt {opt}, {richtig} von {int((status != 0).sum())} Einzelentscheidungen richtig" in C.PRESET_HELP[name]
 
 
 def test_setting_specs_cover_every_preset_key():

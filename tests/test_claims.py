@@ -7,7 +7,9 @@ import numpy as np
 import pytest
 
 import wde_constants as C
+import wde_ensemble as E
 import wde_evaluation as ev
+import wde_knapsack as K
 
 README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
 R = ev.lade_raster()
@@ -43,6 +45,26 @@ def test_gleichstand():
     zellen = [ev.gleichstand(R, n, 1, f)["instanzen"][0] for n in (8, 12) for f in C.FAMILIEN]
     assert (d1(min(zellen)), d1(max(zellen))) == ("4,3", "74,5")
     im_readme("(die Zellen gehen von 4,3 bis 74,5 % auseinander)")
+
+
+def test_gleichstand_ohne_identische_pakete():
+    """Mengen, die sich nur durch das Vertauschen identischer Pakete unterscheiden, als eine zählen (stark korreliert, s = 1: Wert = Gewicht + 10, identisch heißt gleiches Gewicht)."""
+    for n, erwartet in ((8, ("41,7", "20,1")), (12, ("74,5", "63,1"))):
+        z = E.zeilenindex(n, 1, "stark korreliert")
+        alle, verschieden = [], []
+        for block in range(C.BLOECKE):
+            mehrere = echt = gesamt = 0
+            for ki, kap in enumerate(C.KAPAZITAETEN):
+                for k in range(C.K_JE_KAP):
+                    v, w, cap = K.instanz(80_000_000 + 1_000_000 * block + 100_000 * z + 1000 * ki + k, n, "stark korreliert", 1, kap)
+                    _, _, nopt, sub = K.enum_status(v, w, cap)
+                    gesamt += 1
+                    mehrere += nopt > 1
+                    echt += len({tuple(sorted(w[x == 1].tolist())) for x in sub}) > 1
+            alle.append(mehrere / gesamt)
+            verschieden.append(echt / gesamt)
+        assert (d1(np.mean(alle)), d1(np.mean(verschieden))) == erwartet, n
+        im_readme(f"bei n = {n} von {erwartet[0]} auf {erwartet[1]} %")
 
 
 def test_kippabstand():

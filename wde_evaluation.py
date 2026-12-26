@@ -156,7 +156,7 @@ def verdict_kapazitaet(k, n, skala, fam):
     """Experiment 3: Anteil Pakete, die bei mehr Kapazität irgendwo im Bereich 0 bis Σw hinausfliegen, und im Nahbereich (höchstens 5 % Kapazitätsänderung)."""
     return "info", (f"Bei n = {n}, Zahlenskala {skala}, {fam}: **{band_text(k['nichtmonoton'])}** der Pakete sind bei einer Kapazität sicher drin und bei einer größeren sicher draußen "
                     f"(irgendwo im Bereich 0 bis Σw, der mit n wächst); bei höchstens 5 % Kapazitätsänderung ändert sich der Status von **{band_text(k['nah5'])}** der Pakete mit eindeutigem Status. "
-                    "Mehr Kapazität hebt den Optimalwert nie, kann aber ein Paket hinauswerfen.")
+                    "Mehr Kapazität senkt den Optimalwert nie, kann aber ein Paket hinauswerfen.")
 
 
 def verdict_regel(r, name, n, skala, fam):

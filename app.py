@@ -90,7 +90,7 @@ with st.sidebar:
     st.header("⚙️ Einstellungen")
     st.markdown("**Instanz (Fuhre packen)**")
     n = st.select_slider("Pakete n", options=C.N_LIVE, key="n_sel", help="Die Aufzählung aller Mengen läuft live bis 12 Pakete; darüber rechnet nur die dynamische Programmierung.")
-    fam = st.selectbox("Familie", C.FAMILIEN, key="familie_sel", format_func=C.FAMILIE_LABEL.get, help="Unkorreliert: Wert unabhängig vom Gewicht. Stark korreliert: Wert = Gewicht + 10 s (viele gleiche Verhältnisse).")
+    fam = st.selectbox("Familie", C.FAMILIEN, key="familie_sel", format_func=C.FAMILIE_LABEL.get, help="Unkorreliert: Wert unabhängig vom Gewicht. Stark korreliert: Wert = Gewicht + 10 s (Mengen mit gleicher Paketzahl und gleichem Gesamtgewicht haben denselben Wert).")
     skala = st.radio("Zahlenskala s", C.SKALEN, key="skala_sel", format_func=C.SKALA_LABEL.get, help="Feinere Zahlen machen Gleichstände seltener.")
     kap = st.radio("Kapazität", C.KAPAZITAETEN, key="kap_sel", format_func=lambda k: f"{int(100 * k)} % der Gewichtssumme", horizontal=True)
     seed = st.number_input("Zufalls-Seed der Instanz", 0, C.SEED_MAX, key="seed_input", step=1)
@@ -205,9 +205,9 @@ if I["enum"] is not None and I["enum"]["nopt"] > 1:
     st.caption(f"Die gewählte Instanz hat {I['enum']['nopt']} optimale Mengen: {', '.join(_menge_text(x) for x in I['enum']['sub'][:8])}{' …' if I['enum']['nopt'] > 8 else ''} (Rashomon im Kleinen).")
 elif I["enum"] is not None:
     st.caption("Die gewählte Instanz hat genau eine optimale Menge.")
-st.caption("Die Gleichstände wachsen mit n, fallen bei unkorrelierten Zahlen mit feinerer Skala und kaum bei stark korrelierten: einzelne Zahlen früherer Messungen, die zwei Familien und zwei Größen "
-           "mischen, sind nicht lesbar. Bei stark korrelierten Zahlen und s = 1 beruht ein erheblicher Teil der Gleichstände auf dem Vertauschen identischer Pakete (gleiches Gewicht und gleicher Wert); "
-           "gezählt sind alle Instanzen mit mehreren optimalen Mengen, auch wenn sich die Mengen nur darin unterscheiden.")
+st.caption("Die Gleichstände wachsen mit n und fallen mit der feineren Skala (Mittel über fünf Ziehungen, n = 8 bis 40): bei unkorrelierten Zahlen von 4,3 bis 19,9 % (s = 1) auf 0,5 bis 1,9 % (s = 10), "
+           "bei stark korrelierten von 41,7 bis 96,0 % auf 6,4 bis 86,1 %. Ein Teil davon ist nur das Vertauschen identischer Pakete (gleiches Gewicht und gleicher Wert): bei stark korrelierten Zahlen und s = 1 "
+           "sinkt der Anteil ohne diese Vertauschungen bei n = 8 von 41,7 auf 20,1 %, bei n = 12 von 74,5 auf 63,1 %. Die Tabelle zählt alle Instanzen mit mehreren optimalen Mengen, auch diese.")
 
 st.markdown("---")
 
@@ -225,7 +225,7 @@ with tab3:
         st.caption(f"Pakete der gewählten Instanz, die bei einer größeren Kapazität hinausfliegen, nachdem sie bei einer kleineren sicher drin waren: {out if out else 'keines'}.")
     kz = ev.kapazitaet(raster, n, skala, fam)
     _zeigen(ev.verdict_kapazitaet(kz, n, skala, fam))
-    st.caption("Streifen: grün drin, rot draußen, gelb Gleichstand, grau passt nicht; gestrichelt die gewählte Kapazität. Der Optimalwert steigt mit der Kapazität nie; der Status ist nicht monoton.")
+    st.caption("Streifen: grün drin, rot draußen, gelb Gleichstand, grau passt nicht; gestrichelt die gewählte Kapazität. Der Optimalwert sinkt mit der Kapazität nie; der Status ist nicht monoton.")
 with tab3b:
     hv0 = np.array(C.HB_VALUES)
     hv0[C.HB_PAKET] = hb_wert
@@ -261,7 +261,7 @@ with tab4:
     if mg is None:
         st.caption("Bei dieser Zelle gibt es in mindestens einer Ziehung zu wenige Instanzen mit eindeutigem Optimum (unter 5): „ganze Menge gleich“ ist nicht messbar.")
     st.caption(f"Mittlere Wertlücke der Greedy-Menge zum Optimum: {ev.band_text(rg['g_luecke'], 2)}. Basis „Pakete richtig“: Raten des häufigeren Status ({ev.band_text(rg['basis'])}). "
-               "Eine Regel trifft die meisten Einzelentscheidungen, nicht die Lösung.")
+               "Richtige Einzelentscheidungen und eine richtige ganze Menge sind zweierlei: die Abbildung zeigt beide getrennt.")
 with tab4b:
     rr = ev.reihe(raster, rmax)
     st.markdown("Einmaschinen-Reihenfolge, **n = 7 Aufträge** (5 040 Reihenfolgen), Ziel Summe w · C; die Frage heißt „Warum Auftrag A vor B?“. Smith-Regel: A steht in jeder optimalen Reihenfolge "
@@ -337,7 +337,7 @@ st.markdown(
 | **Wenn die Daten stimmen, hat jede Entscheidung genau eine Begründung, und sie gilt auch bei kleiner Änderung** | Gleichstand (Experiment 2), Hinauswurf bei mehr Kapazität (3), Regel trifft die Lösung nicht (4), Schätzfehler (5). | diese Demo |
 | **Kein Modell, erfundene Zahlen** | Die Pakete sind erfunden, es gibt keine reale Datenquelle; nichts über Nutzen oder Gefahr in einem Betrieb, in der Logistik oder im Recht. | – |
 | **Ein Problem (Rucksack), ein Tab (Reihenfolge)** | n bis 40, Zahlenskala 1 und 10, zwei Familien; Reihenfolge nur mit 7 Aufträgen. Größere Instanzen und andere Ziele (Verspätung) sind nicht gemessen. | offen |
-| **Bekanntes Rauschniveau** | Der absolute Abstand in Rauscheinheiten hielt in der Messung jede Anhebung, setzt aber das Niveau voraus; Rauschen, das mit dem Wert wächst oder verzerrt ist, ist nicht gemessen. | offen |
+| **Bekanntes Rauschniveau** | Der Abstand von 8 Rauscheinheiten hielt in der Messung jede Anhebung, setzt aber das Niveau voraus. Gemessen ist nur gleichverteiltes Rauschen proportional zum Wert; additives, anders verteiltes oder verzerrtes Rauschen ist nicht gemessen. | offen |
 | **Lesbarkeit für Menschen** | Ob solche Begründungen verstanden werden oder bessere Entscheidungen liefern, ist nicht gemessen; Menschenstudien sind nicht Teil dieser Demo. | – |
 | **Lineare Programme** | Schattenpreise und Bereiche sind nicht Teil dieser Demo (siehe `lp-dualitaet-demo`); Kontext- und Unzulässigkeitsbegründungen (nächster Kontext, irreduzible unzulässige Teilsysteme) sind nicht gebaut. | offen |
 """
@@ -374,9 +374,10 @@ Vertauschungsargument). Gegenfakten: $d_w = w_A - \lfloor p_A w_B / p_B \rfloor$
 **Schätzwerte.** $\hat v_j = \operatorname{rint}\bigl(v_j (1 + \delta u_j)\bigr)$ mit $u_j \sim U(-1,1)$. Aktion: den wahren Wert um $m_{\text{Aktion}}$ anheben, relativ $m_{\text{Aktion}} = \hat m (1 + a)$,
 absolut $\hat m + \kappa\,\delta\,\bar{\hat v}$; gültig, wenn $m_{\text{Aktion}} \ge m_{\text{wahr}}$.
 
-**Quellen (Stufe).** Forel, Parmentier, Vidal (ICML 2023), Kurtz, Birbil, den Hertog (2024), Korikov, Beck (CP 2021) und Lera-Leri u. a. (X-MILP 2025): nur Zusammenfassungen über einen Quellenbericht gelesen
-(Stufe A); die Rechnungen dieser Demo sind eigene und keine Nachrechnung dieser Arbeiten. Čyras u. a. (AAAI 2019): Stufe S. Smith-Regel und Rucksack-Tabelle sind Lehrbuch. **Keine Neuheitsaussage:**
-Sensitivitätsanalyse und Gegenfaktum sind Lehrbuch und Forschung; neu ist hier nur die nachrechenbare Vorführung mit Zähleinheit und Orakeln.
+**Quellen.** Zu Begründungen von Optimierungsentscheidungen: [Forel, Parmentier, Vidal (ICML 2023)](https://proceedings.mlr.press/v202/forel23a.html), [Korikov, Beck (CP 2021)](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CP.2021.35),
+[Kurtz, Birbil, den Hertog (arXiv 2405.15431)](https://arxiv.org/abs/2405.15431), [Lera-Leri u. a. (arXiv 2507.13007)](https://arxiv.org/abs/2507.13007) und [Čyras u. a. (AAAI 2019)](https://arxiv.org/abs/1811.05437).
+Die Rechnungen dieser Demo sind eigene und keine Nachrechnung dieser Arbeiten. Smith-Regel: Smith (1956), zitiert nach Lenstra und Shmoys, [Elements of Scheduling](https://arxiv.org/abs/2001.06005), Satz 4.1;
+dynamische Programmierung für den Rucksack: Martello und Toth, *Knapsack Problems* (1990), Abschnitt 2.6. **Keine Neuheitsaussage:** neu ist hier nur die nachrechenbare Vorführung mit Zähleinheit und Orakeln.
         """
     )
 

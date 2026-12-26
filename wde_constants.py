@@ -49,14 +49,14 @@ PRESETS = {
     "Handbeispiel: Paket 2 auf Wert 9 (Gleichstand)": {**_S, "hb_wert": 9},
     "Stark korreliert (Gleichstand häufig)": {**_S, "familie": "stark korreliert"},
     "Kapazität +1 wirft Paket 2 raus": {**_S, "hb_kap": 7},
-    "Greedy verfehlt (Regel S)": {**_S, "regel": "schwelle", "n": 8},
+    "Regel S verfehlt das Optimum (8 Pakete)": {**_S, "regel": "schwelle", "n": 8, "seed": 8},
     "Schätzwerte: stark korreliert, 40 Pakete": {**_S, "familie": "stark korreliert", "n": 40, "sicherheit": "rel100", "rauschen": 0.10},
 }
 PRESET_HELP = {
     "Fuhre mit 12 Paketen (Voreinstellung)": "12 unkorrelierte Pakete, Kapazität 50 % der Gewichtssumme, Zahlenskala 1: die Voreinstellung aller fünf Experimente.",
     "Handbeispiel: Paket 2 auf Wert 9 (Gleichstand)": "Im Handbeispiel (4 Pakete, Kapazität 8) steigt der Wert von Paket 2 von 7 auf 9: Gleichstand mit drei optimalen Mengen (Experiment 1).",
-    "Stark korreliert (Gleichstand häufig)": "Wert = Gewicht + 10: viele Pakete haben dasselbe Verhältnis, die optimale Menge ist oft nicht eindeutig (Experiment 2).",
+    "Stark korreliert (Gleichstand häufig)": "Wert = Gewicht + 10: Mengen mit gleich vielen Paketen und gleichem Gesamtgewicht haben denselben Wert. Bei n = 12 haben 74,5 % der Instanzen mehrere optimale Mengen (Experiment 2).",
     "Kapazität +1 wirft Paket 2 raus": "Handbeispiel: bei Kapazität 7 liegt Paket 2 in der optimalen Menge, bei 8 nicht, obwohl der Optimalwert steigt (Experiment 3).",
-    "Greedy verfehlt (Regel S)": "8 Pakete, Regel S (bis zum kritischen Paket): die einfache Regel trifft die meisten Einzelentscheidungen, nicht die ganze Menge (Experiment 4).",
+    "Regel S verfehlt das Optimum (8 Pakete)": "8 Pakete, Zufalls-Seed 8, Regel S (bis zum kritischen Paket): Wert 168 statt 169, 6 von 8 Einzelentscheidungen richtig (Experiment 4).",
     "Schätzwerte: stark korreliert, 40 Pakete": "40 stark korrelierte Pakete, Rauschen 10 %, relativer Aufschlag 100 %: auch Verdopplung reicht nicht immer (Experiment 5).",
 }

@@ -42,7 +42,7 @@ def test_gleichstand_text_nennt_zelle_und_spanne():
 def test_kapazitaet_nennt_beide_zahlen_und_die_existenzaussage():
     k = dict(nichtmonoton=(0.739, 0.718, 0.76), nah5=(0.209, 0.197, 0.221))
     kind, text = ev.verdict_kapazitaet(k, 8, 1, "unkorreliert")
-    assert kind == "info" and "73,9 % [71,8 bis 76,0]" in text and "20,9 % [19,7 bis 22,1]" in text and "hebt den Optimalwert nie" in text
+    assert kind == "info" and "73,9 % [71,8 bis 76,0]" in text and "20,9 % [19,7 bis 22,1]" in text and "Mehr Kapazität senkt den Optimalwert nie" in text
 
 
 def test_regel_warnt_wenn_ganze_menge_oder_optimalwert_unter_halb_liegt():
