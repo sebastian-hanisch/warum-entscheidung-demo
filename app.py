@@ -71,6 +71,17 @@ Weiter unten: fünf **🔬 Experimente**, **🚧 Wo die Annahmen enden** und der
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/warum-dieses-paket-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lieferwagen darf nur ein bestimmtes Gewicht laden, und es stehen mehr Pakete bereit, als hineinpassen. Gesucht ist die wertvollste Fuhre. Wer fragt, warum ein Paket fehlt, bekommt als Antwort einen Vergleich: die beste Fuhre <strong>mit</strong> diesem Paket gegen die beste <strong>ohne</strong> dieses Paket. Der Unterschied sagt auch, um wie viel der Wert des Pakets steigen müsste. Sind mehrere Fuhren gleich gut, gibt es keine eindeutige Begründung. Mehr Platz kann ein Paket sogar hinauswerfen, eine Faustregel verfehlt oft die beste Fuhre, und eine Begründung aus Schätzwerten gilt für die wahren Werte nicht sicher. Die Pakete sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/warum-dieses-paket-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So begründet man eine Packentscheidung", expanded=True):
     st.markdown(
         """
@@ -346,6 +357,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/warum-dieses-paket-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind Pakete mit Gewicht $w_j$ und Wert $v_j$ und eine Kapazität $C$. Gesucht ist die wertvollste Menge, die hineinpasst, und zu jedem Paket $i$, ob es in jeder, in keiner oder in mancher solchen Menge liegt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $w_j$, $v_j$ | Gewicht und Wert von Paket $j$ (ganze Zahlen) |
+| $C$ | Kapazität: höchstes Gesamtgewicht |
+| $x_j$ | 1, wenn Paket $j$ gepackt wird, sonst 0 |
+| $A_i$, $B_i$ | bester Wert mit und ohne Paket $i$ |
+| $d_i$ | Wertschwelle: um so viel muss sich der Wert von Paket $i$ ändern, bis Gleichstand entsteht |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/warum-dieses-paket-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben sind $n$ Pakete mit Gewicht $w_j$ und Wert $v_j$ und eine Kapazität $C$; gesucht ist eine Menge, die den Wert maximiert, und zu jedem Paket die Frage, ob es in

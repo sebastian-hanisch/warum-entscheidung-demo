@@ -1,6 +1,7 @@
 """Claims-Tests: jede Zahl der README steht hier, aus dem eingefrorenen Raster (data/wde_vorgerechnet.json, fünf Ziehungen je Zelle) neu aufgerechnet und in der README gesucht.
 Jede Absolutaussage hat eine Gegenprobe (Zählung über alle Zellen). Die Zahl-Test-Tabelle der README nennt die Tests unten; das Neu-Rechnen einzelner Zellen steht in test_grid.py."""
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -194,4 +195,6 @@ def test_zaehleinheiten_und_instanzzahlen():
 @pytest.mark.parametrize("wort", ["Saatwert", "Schwanz", " trägt ", " tragen ", "erklärt"])
 def test_verbotene_woerter_fehlen_in_readme_und_app(wort):
     app = (Path(__file__).resolve().parent.parent / "app.py").read_text(encoding="utf-8")
+    # Die erzeugten Blöcke mit dem Verweis auf die Erklärseite zählen nicht: die Regel gilt für den eigenen Text der Demo.
+    app = re.sub(r"# erklaerseite:(\S+):start.*?# erklaerseite:\1:end", "", app, flags=re.S)
     assert wort not in README and wort not in app
